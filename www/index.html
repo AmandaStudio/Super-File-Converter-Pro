@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Super File Converter Pro - AmandaStudio</title>
+  <!-- Library konversi & manipulasi dokumen sisi klien -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #2563eb;
+      --accent: #f59e0b;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --danger: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 78px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: #ffffff;
+      padding: 15px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.2);
+    }
+
+    header h1 {
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    header p {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 3px;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    /* Filter Kategori & Tab Pengembang */
+    .cat-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .cat-tabs::-webkit-scrollbar { display: none; }
+
+    .cat-pill {
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .cat-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Grid Menu Alat Konversi */
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-bottom: 16px;
+    }
+
+    .tool-btn {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .tool-btn:hover { border-color: var(--primary-light); }
+
+    .tool-btn.active {
+      border-color: var(--primary-light);
+      background: #eff6ff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+    }
+
+    .tool-icon { font-size: 19px; }
+    .tool-title { font-size: 12.5px; font-weight: 700; color: var(--text); }
+    .tool-sub { font-size: 10.5px; color: var(--muted); }
+
+    /* Panel Kerja */
+    .workspace {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .workspace-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .workspace-header h2 { font-size: 16px; color: var(--primary); }
+    .workspace-header p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Dropzone Upload */
+    .upload-box {
+      border: 2px dashed #93c5fd;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 22px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-bottom: 14px;
+    }
+
+    .upload-box:hover { background: #eff6ff; }
+    .upload-box .icon { font-size: 30px; margin-bottom: 6px; }
+    .upload-box p { font-size: 13px; font-weight: 600; color: var(--primary); }
+    .upload-box span { font-size: 11px; color: var(--muted); display: block; margin-top: 4px; }
+
+    input[type="file"] { display: none; }
+
+    /* Form Controls */
+    .control-group { margin-bottom: 12px; }
+    label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: var(--text); }
+
+    select, input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    textarea {
+      min-height: 140px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Tombol Aksi */
+    .btn-primary {
+      width: 100%;
+      background: var(--primary-light);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .btn-primary:active { transform: scale(0.99); }
+
+    .btn-success {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--success);
+      color: #fff;
+      text-decoration: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .status-bar {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      background: #eff6ff;
+      color: var(--primary);
+      display: none;
+    }
+
+    .result-list {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .result-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .result-info { overflow: hidden; }
+    .result-name {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .result-meta { font-size: 11px; color: var(--muted); }
+
+    .preview-thumb {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    /* Panel Informasi Pengembang */
+    .dev-panel {
+      display: none;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .dev-hero {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: #fff;
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .dev-badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.2);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-bottom: 8px;
+    }
+
+    .dev-hero h2 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .dev-hero p {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+
+    .dev-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #f8fafc;
+    }
+
+    .dev-card h3 {
+      font-size: 14px;
+      color: var(--primary);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dev-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .dev-row:last-child { border-bottom: none; }
+    .dev-label { color: var(--muted); }
+    .dev-val { font-weight: 600; color: var(--text); text-align: right; }
+
+    .dev-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-wa {
+      background: #16a34a;
+      color: #fff;
+      text-decoration: none;
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-web {
+      background: var(--primary);
+      color: #fff;
+      text-decoration: none;
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* Sticky Bottom Banner Iklan AdMob / Amazon (320x50) */
+    .sticky-ad-banner {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 55px;
+      background-color: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.08);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+    }
+
+    .ad-slot-box {
+      width: 320px;
+      height: 50px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      font-size: 11px;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🔄 Super File Converter Pro</h1>
+    <p>12 Alat Konversi Gambar, PDF, Word, Excel, ZIP & QR</p>
+  </header>
+
+  <div class="container">
+    <!-- Filter Kategori + Tab Info Pengembang -->
+    <div class="cat-tabs">
+      <button class="cat-pill active" onclick="filterCategory('all', this)">Semua (12)</button>
+      <button class="cat-pill" onclick="filterCategory('gambar', this)">🖼️ Gambar</button>
+      <button class="cat-pill" onclick="filterCategory('pdf', this)">📕 PDF</button>
+      <button class="cat-pill" onclick="filterCategory('dokumen', this)">📊 Office & Data</button>
+      <button class="cat-pill" onclick="filterCategory('utilitas', this)">🧰 Utilitas</button>
+      <button class="cat-pill" onclick="showDeveloperTab(this)">ℹ️ Info Pengembang</button>
+    </div>
+
+    <!-- Konten Utama Alat Konversi -->
+    <div id="converter-main-section">
+      <!-- Pilihan Alat Konversi -->
+      <div class="tool-grid" id="tool-grid">
+        <button class="tool-btn active" data-cat="gambar" onclick="selectTool('img-convert', this)">
+          <span class="tool-icon">🖼️</span>
+          <span class="tool-title">JPG ⇄ PNG / WEBP</span>
+          <span class="tool-sub">Ubah format & kompres gambar</span>
+        </button>
+
+        <button class="tool-btn" data-cat="gambar" onclick="selectTool('img-resize', this)">
+          <span class="tool-icon">📐</span>
+          <span class="tool-title">Resize & Kompres Foto</span>
+          <span class="tool-sub">Ubah lebar/tinggi piksel & KB</span>
+        </button>
+
+        <button class="tool-btn" data-cat="pdf" onclick="selectTool('img-to-pdf', this)">
+          <span class="tool-icon">📑</span>
+          <span class="tool-title">JPG / PNG ke PDF</span>
+          <span class="tool-sub">Gabung banyak foto jadi 1 PDF</span>
+        </button>
+
+        <button class="tool-btn" data-cat="pdf" onclick="selectTool('pdf-to-img', this)">
+          <span class="tool-icon">📸</span>
+          <span class="tool-title">PDF ke JPG / PNG</span>
+          <span class="tool-sub">Ekstrak tiap halaman PDF</span>
+        </button>
+
+        <button class="tool-btn" data-cat="pdf" onclick="selectTool('pdf-merge', this)">
+          <span class="tool-icon">🔗</span>
+          <span class="tool-title">Gabung PDF (Merge)</span>
+          <span class="tool-sub">Satukan beberapa file PDF</span>
+        </button>
+
+        <button class="tool-btn" data-cat="pdf" onclick="selectTool('pdf-split', this)">
+          <span class="tool-icon">✂️</span>
+          <span class="tool-title">Pisah Halaman PDF</span>
+          <span class="tool-sub">Ambil halaman tertentu dari PDF</span>
+        </button>
+
+        <button class="tool-btn" data-cat="pdf" onclick="selectTool('text-to-pdf', this)">
+          <span class="tool-icon">📝</span>
+          <span class="tool-title">Teks ke PDF</span>
+          <span class="tool-sub">Ketik atau tempel teks jadi PDF</span>
+        </button>
+
+        <button class="tool-btn" data-cat="dokumen" onclick="selectTool('pdf-to-word', this)">
+          <span class="tool-icon">📘</span>
+          <span class="tool-title">PDF ke Word (.doc)</span>
+          <span class="tool-sub">Ekstrak isi PDF ke dokumen Word</span>
+        </button>
+
+        <button class="tool-btn" data-cat="dokumen" onclick="selectTool('word-to-txt', this)">
+          <span class="tool-icon">📄</span>
+          <span class="tool-title">DOCX / TXT ke PDF</span>
+          <span class="tool-sub">Konversi dokumen ke PDF</span>
+        </button>
+
+        <button class="tool-btn" data-cat="dokumen" onclick="selectTool('excel-csv', this)">
+          <span class="tool-icon">📊</span>
+          <span class="tool-title">Excel ⇄ CSV / JSON</span>
+          <span class="tool-sub">Ubah XLSX ke CSV, JSON & PDF</span>
+        </button>
+
+        <button class="tool-btn" data-cat="utilitas" onclick="selectTool('zip-creator', this)">
+          <span class="tool-icon">🗜️</span>
+          <span class="tool-title">Buat Arsip ZIP</span>
+          <span class="tool-sub">Kemas banyak file jadi 1 .zip</span>
+        </button>
+
+        <button class="tool-btn" data-cat="utilitas" onclick="selectTool('qr-base64', this)">
+          <span class="tool-icon">📱</span>
+          <span class="tool-title">Teks/Link ke QR PNG</span>
+          <span class="tool-sub">Buat gambar QR Code siap unduh</span>
+        </button>
+      </div>
+
+      <!-- Area Kerja Dinamis -->
+      <div class="workspace">
+        <div class="workspace-header">
+          <h2 id="ws-title">JPG ⇄ PNG / WEBP Converter</h2>
+          <p id="ws-desc">Pilih satu atau banyak gambar untuk diubah formatnya secara instan.</p>
+        </div>
+
+        <!-- Area Upload File -->
+        <div id="upload-section">
+          <label class="upload-box" for="file-input">
+            <div class="icon">📂</div>
+            <p id="upload-label">Ketuk untuk Memilih File</p>
+            <span id="file-count-info">Belum ada file dipilih</span>
+          </label>
+          <input type="file" id="file-input" multiple accept="image/*" onchange="handleFileSelect(event)" />
+        </div>
+
+        <!-- Opsi 1: JPG <-> PNG <-> WEBP -->
+        <div id="options-img-convert" class="tool-options">
+          <div class="row-2">
+            <div class="control-group">
+              <label>Format Tujuan</label>
+              <select id="target-img-format">
+                <option value="image/png">PNG (.png)</option>
+                <option value="image/jpeg">JPG (.jpg)</option>
+                <option value="image/webp">WEBP (.webp)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label>Kualitas Gambar</label>
+              <select id="img-quality">
+                <option value="0.95">Tinggi (95%)</option>
+                <option value="0.80" selected>Standar (80%)</option>
+                <option value="0.55">Kompres Kecil (55%)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Opsi 2: Resize Foto -->
+        <div id="options-img-resize" class="tool-options" style="display:none;">
+          <div class="row-2">
+            <div class="control-group">
+              <label>Lebar Maksimal (px)</label>
+              <input type="number" id="resize-width" value="1080" min="50" max="6000" />
+            </div>
+            <div class="control-group">
+              <label>Format Output</label>
+              <select id="resize-format">
+                <option value="image/jpeg">JPG (.jpg)</option>
+                <option value="image/png">PNG (.png)</option>
+                <option value="image/webp">WEBP (.webp)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Opsi 3: Gambar ke PDF -->
+        <div id="options-img-to-pdf" class="tool-options" style="display:none;">
+          <div class="row-2">
+            <div class="control-group">
+              <label>Ukuran Kertas</label>
+              <select id="pdf-page-size">
+                <option value="a4">A4 (Standar)</option>
+                <option value="letter">Letter</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label>Orientasi</label>
+              <select id="pdf-orientation">
+                <option value="p">Portrait (Tegak)</option>
+                <option value="l">Landscape (Mendatar)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Opsi 4: PDF ke Gambar -->
+        <div id="options-pdf-to-img" class="tool-options" style="display:none;">
+          <div class="row-2">
+            <div class="control-group">
+              <label>Format Gambar Output</label>
+              <select id="pdf-img-format">
+                <option value="image/jpeg">JPG (.jpg)</option>
+                <option value="image/png">PNG (.png)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label>Resolusi (Skala)</label>
+              <select id="pdf-img-scale">
+                <option value="1.5">Standar (1.5x)</option>
+                <option value="2.0" selected>Tajam / HD (2.0x)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Opsi 5: Gabung PDF -->
+        <div id="options-pdf-merge" class="tool-options" style="display:none;">
+          <p style="font-size:12px; color:#475569; margin-bottom:10px;">
+            Pilih <b>2 file PDF atau lebih</b>. File akan digabungkan berurutan menjadi satu file PDF utuh.
+          </p>
+        </div>
+
+        <!-- Opsi 6: Pisah PDF -->
+        <div id="options-pdf-split" class="tool-options" style="display:none;">
+          <div class="control-group">
+            <label>Halaman yang Ingin Diambil (pisahkan dengan koma atau tanda hubung)</label>
+            <input type="text" id="split-pages-input" placeholder="Contoh: 1, 3, 5-7 (kosongkan untuk pecah semua halaman)" />
+          </div>
+        </div>
+
+        <!-- Opsi 7: Teks ke PDF -->
+        <div id="options-text-to-pdf" class="tool-options" style="display:none;">
+          <div class="control-group">
+            <label>Judul Dokumen (Opsional)</label>
+            <input type="text" id="text-pdf-title" placeholder="Contoh: Surat Keterangan / Catatan Rapat" />
+          </div>
+          <div class="control-group">
+            <label>Isi Teks</label>
+            <textarea id="text-pdf-body" placeholder="Ketik atau tempel (paste) teks yang ingin diubah menjadi file PDF di sini..."></textarea>
+          </div>
+        </div>
+
+        <!-- Opsi 8: PDF ke Word -->
+        <div id="options-pdf-to-word" class="tool-options" style="display:none;">
+          <p style="font-size:12px; color:#475569; margin-bottom:10px;">
+            Mengekstrak seluruh teks dari file PDF dan menyimpannya ke format dokumen Microsoft Word (<b>.doc</b>) agar mudah diedit kembali.
+          </p>
+        </div>
+
+        <!-- Opsi 9: DOCX / TXT ke PDF -->
+        <div id="options-word-to-txt" class="tool-options" style="display:none;">
+          <p style="font-size:12px; color:#475569; margin-bottom:10px;">
+            Pilih file <b>.docx</b> atau <b>.txt</b> untuk diubah langsung menjadi file <b>PDF</b> siap cetak.
+          </p>
+        </div>
+
+        <!-- Opsi 10: Excel <-> CSV / JSON / PDF -->
+        <div id="options-excel-csv" class="tool-options" style="display:none;">
+          <div class="control-group">
+            <label>Format Tujuan Konversi Tabel</label>
+            <select id="excel-target-format">
+              <option value="csv">CSV (.csv)</option>
+              <option value="xlsx">Excel (.xlsx)</option>
+              <option value="json">JSON (.json)</option>
+              <option value="pdf">Dokumen PDF (.pdf)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Opsi 11: Buat ZIP -->
+        <div id="options-zip-creator" class="tool-options" style="display:none;">
+          <div class="control-group">
+            <label>Nama File ZIP</label>
+            <input type="text" id="zip-filename" value="Arsip_File_Saya" placeholder="Nama file arsip" />
+          </div>
+        </div>
+
+        <!-- Opsi 12: QR Code Generator -->
+        <div id="options-qr-base64" class="tool-options" style="display:none;">
+          <div class="control-group">
+            <label>Teks, Link URL, atau Nomor WhatsApp</label>
+            <input type="text" id="qr-text-input" placeholder="Contoh: https://apkandroid.web.id" />
+          </div>
+          <div id="qr-hidden-holder" style="display:none;"></div>
+        </div>
+
+        <button class="btn-primary" onclick="processConversion()">
+          ⚡ Mulai Konversi Sekarang
+        </button>
+
+        <div id="status-bar" class="status-bar"></div>
+        <div id="result-list" class="result-list"></div>
+      </div>
+    </div>
+
+    <!-- Tab Informasi Pengembang -->
+    <div id="developer-info-section" class="dev-panel">
+      <div class="dev-hero">
+        <span class="dev-badge">OFFICIAL DEVELOPER</span>
+        <h2>AmandaStudio</h2>
+        <p>Pengembang Aplikasi Android UMKM, Utilitas & Solusi Digital</p>
+      </div>
+
+      <div class="dev-card">
+        <h3>📱 Detail Aplikasi</h3>
+        <div class="dev-row">
+          <span class="dev-label">Nama Aplikasi</span>
+          <span class="dev-val">Super File Converter Pro</span>
+        </div>
+        <div class="dev-row">
+          <span class="dev-label">Versi Rilis</span>
+          <span class="dev-val">v1.0.0 (Build 2026)</span>
+        </div>
+        <div class="dev-row">
+          <span class="dev-label">Kategori</span>
+          <span class="dev-val">Tools & Produktivitas</span>
+        </div>
+        <div class="dev-row">
+          <span class="dev-label">Privasi Pemrosesan</span>
+          <span class="dev-val">100% Lokal di Perangkat (Aman)</span>
+        </div>
+      </div>
+
+      <div class="dev-card">
+        <h3>🏢 Profil & Kontak Pengembang</h3>
+        <div class="dev-row">
+          <span class="dev-label">Studio</span>
+          <span class="dev-val">AmandaStudio</span>
+        </div>
+        <div class="dev-row">
+          <span class="dev-label">Lokasi</span>
+          <span class="dev-val">Kabupaten Bekasi, Jawa Barat</span>
+        </div>
+        <div class="dev-row">
+          <span class="dev-label">WhatsApp Dukungan</span>
+          <span class="dev-val">+62 896-0268-2476</span>
+        </div>
+        <div class="dev-row">
+          <span class="dev-label">Katalog Aplikasi</span>
+          <span class="dev-val">apkandroid.web.id</span>
+        </div>
+      </div>
+
+      <div class="dev-card">
+        <h3>🔒 Kebijakan Privasi Singkat</h3>
+        <p style="font-size: 12px; color: #475569; line-height: 1.55;">
+          Seluruh proses konversi gambar, PDF, Word, Excel, dan arsip ZIP dilakukan langsung di memori perangkat Anda tanpa mengunggah file pribadi ke server eksternal. Aplikasi ini menampilkan iklan banner ringan untuk mendukung pengembangan fitur gratis berkelanjutan.
+        </p>
+      </div>
+
+      <div class="dev-actions">
+        <a href="https://wa.me/6289602682476?text=Halo%20AmandaStudio,%20saya%20pengguna%20aplikasi%20Super%20File%20Converter%20Pro" target="_blank" rel="noopener" class="btn-wa">
+          💬 Chat WhatsApp
+        </a>
+        <a href="https://apkandroid.web.id" target="_blank" rel="noopener" class="btn-web">
+          🌐 Aplikasi Lainnya
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Bottom Banner AdMob / Amazon -->
+  <div id="sticky-banner-container" class="sticky-ad-banner">
+    <div id="admob-amazon-banner-slot" class="ad-slot-box">
+      <span>Ruang Iklan Banner AdMob / Amazon (320x50)</span>
+    </div>
+  </div>
+
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    let currentTool = 'img-convert';
+    let selectedFiles = [];
+
+    const toolConfigs = {
+      'img-convert': {
+        title: 'JPG ⇄ PNG / WEBP Converter',
+        desc: 'Ubah format gambar antar JPG, PNG, dan WEBP sekaligus atur kualitas file.',
+        accept: 'image/*',
+        multiple: true,
+        showUpload: true
+      },
+      'img-resize': {
+        title: 'Resize & Kompres Foto',
+        desc: 'Ubah dimensi lebar foto secara proporsional agar lebih ringan saat diunggah.',
+        accept: 'image/*',
+        multiple: true,
+        showUpload: true
+      },
+      'img-to-pdf': {
+        title: 'JPG / PNG ke PDF',
+        desc: 'Gabungkan satu atau beberapa gambar menjadi satu file dokumen PDF.',
+        accept: 'image/*',
+        multiple: true,
+        showUpload: true
+      },
+      'pdf-to-img': {
+        title: 'PDF ke JPG / PNG',
+        desc: 'Ubah setiap halaman dokumen PDF menjadi file gambar terpisah.',
+        accept: 'application/pdf',
+        multiple: false,
+        showUpload: true
+      },
+      'pdf-merge': {
+        title: 'Gabung PDF (Merge PDF)',
+        desc: 'Satukan beberapa dokumen PDF menjadi satu file PDF berurutan.',
+        accept: 'application/pdf',
+        multiple: true,
+        showUpload: true
+      },
+      'pdf-split': {
+        title: 'Pisah Halaman PDF (Split PDF)',
+        desc: 'Ekstrak halaman pilihan atau pecah setiap halaman PDF menjadi file terpisah.',
+        accept: 'application/pdf',
+        multiple: false,
+        showUpload: true
+      },
+      'text-to-pdf': {
+        title: 'Teks ke PDF',
+        desc: 'Tulis atau tempel catatan Anda dan ekspor langsung menjadi file PDF.',
+        accept: '',
+        multiple: false,
+        showUpload: false
+      },
+      'pdf-to-word': {
+        title: 'PDF ke Word (.doc)',
+        desc: 'Ekstrak teks dari file PDF menjadi dokumen Word yang bisa diedit.',
+        accept: 'application/pdf',
+        multiple: false,
+        showUpload: true
+      },
+      'word-to-txt': {
+        title: 'DOCX / TXT ke PDF',
+        desc: 'Konversi dokumen Word (.docx) atau file teks (.txt) menjadi PDF.',
+        accept: '.docx,.txt,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        multiple: false,
+        showUpload: true
+      },
+      'excel-csv': {
+        title: 'Excel ⇄ CSV / JSON / PDF',
+        desc: 'Pilih file .xlsx, .xls, atau .csv untuk dikonversi ke format tabel lain.',
+        accept: '.xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        multiple: false,
+        showUpload: true
+      },
+      'zip-creator': {
+        title: 'Buat Arsip ZIP',
+        desc: 'Pilih beberapa foto atau dokumen untuk dikemas menjadi satu file .zip.',
+        accept: '*/*',
+        multiple: true,
+        showUpload: true
+      },
+      'qr-base64': {
+        title: 'Teks / Link ke QR Code PNG',
+        desc: 'Buat kode QR beresolusi tajam dari teks atau tautan URL.',
+        accept: '',
+        multiple: false,
+        showUpload: false
+      }
+    };
+
+    function filterCategory(cat, pillEl) {
+      document.getElementById('converter-main-section').style.display = 'block';
+      document.getElementById('developer-info-section').style.display = 'none';
+
+      document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+      pillEl.classList.add('active');
+
+      document.querySelectorAll('.tool-btn').forEach(btn => {
+        if (cat === 'all' || btn.getAttribute('data-cat') === cat) {
+          btn.style.display = 'flex';
+        } else {
+          btn.style.display = 'none';
+        }
+      });
+    }
+
+    function showDeveloperTab(pillEl) {
+      document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+      pillEl.classList.add('active');
+
+      document.getElementById('converter-main-section').style.display = 'none';
+      document.getElementById('developer-info-section').style.display = 'block';
+    }
+
+    function selectTool(toolKey, btnEl) {
+      currentTool = toolKey;
+      selectedFiles = [];
+      document.getElementById('result-list').innerHTML = '';
+      hideStatus();
+
+      document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+
+      const cfg = toolConfigs[toolKey];
+      document.getElementById('ws-title').textContent = cfg.title;
+      document.getElementById('ws-desc').textContent = cfg.desc;
+
+      const uploadSec = document.getElementById('upload-section');
+      const fileInput = document.getElementById('file-input');
+      if (cfg.showUpload) {
+        uploadSec.style.display = 'block';
+        fileInput.accept = cfg.accept;
+        fileInput.multiple = cfg.multiple;
+        fileInput.value = '';
+        document.getElementById('file-count-info').textContent = 'Belum ada file dipilih';
+      } else {
+        uploadSec.style.display = 'none';
+      }
+
+      document.querySelectorAll('.tool-options').forEach(opt => opt.style.display = 'none');
+      const activeOpt = document.getElementById('options-' + toolKey);
+      if (activeOpt) activeOpt.style.display = 'block';
+    }
+
+    function handleFileSelect(event) {
+      selectedFiles = Array.from(event.target.files);
+      const info = document.getElementById('file-count-info');
+      if (selectedFiles.length === 0) {
+        info.textContent = 'Belum ada file dipilih';
+      } else if (selectedFiles.length === 1) {
+        info.textContent = 'Terpilih: ' + selectedFiles[0].name;
+      } else {
+        info.textContent = selectedFiles.length + ' file dipilih';
+      }
+    }
+
+    function showStatus(msg) {
+      const sb = document.getElementById('status-bar');
+      sb.style.display = 'block';
+      sb.textContent = msg;
+    }
+
+    function hideStatus() {
+      document.getElementById('status-bar').style.display = 'none';
+    }
+
+    function addResultCard(fileName, metaText, downloadUrl, thumbUrl = null) {
+      const list = document.getElementById('result-list');
+      const item = document.createElement('div');
+      item.className = 'result-item';
+
+      let thumbHtml = '';
+      if (thumbUrl) {
+        thumbHtml = `<img src="${thumbUrl}" class="preview-thumb" alt="preview" />`;
+      }
+
+      item.innerHTML = `
+        <div style="display:flex; align-items:center; gap:10px; overflow:hidden;">
+          ${thumbHtml}
+          <div class="result-info">
+            <div class="result-name">${fileName}</div>
+            <div class="result-meta">${metaText}</div>
+          </div>
+        </div>
+        <a href="${downloadUrl}" download="${fileName}" class="btn-success">⬇ Unduh</a>
+      `;
+      list.appendChild(item);
+    }
+
+    async function processConversion() {
+      const list = document.getElementById('result-list');
+      list.innerHTML = '';
+
+      if (toolConfigs[currentTool].showUpload && selectedFiles.length === 0) {
+        alert('Silakan pilih file terlebih dahulu!');
+        return;
+      }
+
+      try {
+        switch (currentTool) {
+          case 'img-convert': await convertImages(); break;
+          case 'img-resize': await resizeImages(); break;
+          case 'img-to-pdf': await convertImagesToPdf(); break;
+          case 'pdf-to-img': await convertPdfToImages(); break;
+          case 'pdf-merge': await mergePdfs(); break;
+          case 'pdf-split': await splitPdf(); break;
+          case 'text-to-pdf': convertTextToPdf(); break;
+          case 'pdf-to-word': await convertPdfToWord(); break;
+          case 'word-to-txt': await convertDocxOrTxtToPdf(); break;
+          case 'excel-csv': await convertExcelCsv(); break;
+          case 'zip-creator': await createZipArchive(); break;
+          case 'qr-base64': generateQrCode(); break;
+        }
+      } catch (err) {
+        console.error(err);
+        showStatus('Terjadi kesalahan saat memproses: ' + err.message);
+      }
+    }
+
+    // 1. JPG <-> PNG <-> WEBP
+    async function convertImages() {
+      const mime = document.getElementById('target-img-format').value;
+      const quality = parseFloat(document.getElementById('img-quality').value);
+      const ext = mime === 'image/png' ? 'png' : (mime === 'image/webp' ? 'webp' : 'jpg');
+
+      showStatus('Memproses ' + selectedFiles.length + ' gambar...');
+      for (const file of selectedFiles) {
+        const dataUrl = await readFileAsDataURL(file);
+        const img = await loadImage(dataUrl);
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext('2d');
+        if (mime === 'image/jpeg') {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        ctx.drawImage(img, 0, 0);
+        const outUrl = canvas.toDataURL(mime, quality);
+        const baseName = file.name.replace(/\.[^/.]+$/, '');
+        addResultCard(`${baseName}.${ext}`, `${img.width}x${img.height} px • ${ext.toUpperCase()}`, outUrl, outUrl);
+      }
+      showStatus('✅ Konversi gambar selesai!');
+    }
+
+    // 2. Resize & Kompres Foto
+    async function resizeImages() {
+      const maxWidth = parseInt(document.getElementById('resize-width').value, 10) || 1080;
+      const mime = document.getElementById('resize-format').value;
+      const ext = mime === 'image/png' ? 'png' : (mime === 'image/webp' ? 'webp' : 'jpg');
+
+      showStatus('Mengubah ukuran foto...');
+      for (const file of selectedFiles) {
+        const dataUrl = await readFileAsDataURL(file);
+        const img = await loadImage(dataUrl);
+        const scale = img.width > maxWidth ? (maxWidth / img.width) : 1;
+        const newW = Math.round(img.width * scale);
+        const newH = Math.round(img.height * scale);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = newW;
+        canvas.height = newH;
+        const ctx = canvas.getContext('2d');
+        if (mime === 'image/jpeg') {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, newW, newH);
+        }
+        ctx.drawImage(img, 0, 0, newW, newH);
+        const outUrl = canvas.toDataURL(mime, 0.85);
+        const baseName = file.name.replace(/\.[^/.]+$/, '');
+        addResultCard(`${baseName}_${newW}px.${ext}`, `${newW}x${newH} px • Diperkecil`, outUrl, outUrl);
+      }
+      showStatus('✅ Ukuran foto berhasil diubah!');
+    }
+
+    // 3. Gambar ke PDF
+    async function convertImagesToPdf() {
+      const { jsPDF } = window.jspdf;
+      const pageSize = document.getElementById('pdf-page-size').value;
+      const orientation = document.getElementById('pdf-orientation').value;
+
+      showStatus('Menggabungkan gambar menjadi PDF...');
+      const pdf = new jsPDF({ orientation, unit: 'mm', format: pageSize });
+
+      for (let i = 0; i < selectedFiles.length; i++) {
+        if (i > 0) pdf.addPage();
+        const dataUrl = await readFileAsDataURL(selectedFiles[i]);
+        const img = await loadImage(dataUrl);
+        const pageW = pdf.internal.pageSize.getWidth();
+        const pageH = pdf.internal.pageSize.getHeight();
+        const margin = 10;
+        const ratio = Math.min((pageW - margin * 2) / img.width, (pageH - margin * 2) / img.height);
+        const w = img.width * ratio;
+        const h = img.height * ratio;
+        pdf.addImage(dataUrl, 'JPEG', (pageW - w) / 2, (pageH - h) / 2, w, h);
+      }
+
+      const url = URL.createObjectURL(pdf.output('blob'));
+      addResultCard('Hasil_Gabungan_Gambar.pdf', `${selectedFiles.length} halaman • PDF`, url);
+      showStatus('✅ PDF berhasil dibuat!');
+    }
+
+    // 4. PDF ke JPG / PNG
+    async function convertPdfToImages() {
+      const mime = document.getElementById('pdf-img-format').value;
+      const scale = parseFloat(document.getElementById('pdf-img-scale').value);
+      const ext = mime === 'image/png' ? 'png' : 'jpg';
+
+      showStatus('Membaca halaman PDF...');
+      const arrayBuffer = await selectedFiles[0].arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const baseName = selectedFiles[0].name.replace(/\.[^/.]+$/, '');
+
+      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+        showStatus(`Merender halaman ${pageNum} dari ${pdf.numPages}...`);
+        const page = await pdf.getPage(pageNum);
+        const viewport = page.getViewport({ scale });
+        const canvas = document.createElement('canvas');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+        const imgUrl = canvas.toDataURL(mime, 0.92);
+        addResultCard(`${baseName}_hal_${pageNum}.${ext}`, `Halaman ${pageNum} • ${ext.toUpperCase()}`, imgUrl, imgUrl);
+      }
+      showStatus(`✅ Berhasil mengekstrak ${pdf.numPages} halaman!`);
+    }
+
+    // 5. Gabung PDF (Merge)
+    async function mergePdfs() {
+      if (selectedFiles.length < 2) {
+        alert('Pilih minimal 2 file PDF untuk digabungkan!');
+        return;
+      }
+      showStatus('Menggabungkan ' + selectedFiles.length + ' dokumen PDF...');
+      const { PDFDocument } = PDFLib;
+      const mergedPdf = await PDFDocument.create();
+
+      for (const file of selectedFiles) {
+        const bytes = await file.arrayBuffer();
+        const doc = await PDFDocument.load(bytes);
+        const copiedPages = await mergedPdf.copyPages(doc, doc.getPageIndices());
+        copiedPages.forEach(page => mergedPdf.addPage(page));
+      }
+
+      const mergedBytes = await mergedPdf.save();
+      const url = URL.createObjectURL(new Blob([mergedBytes], { type: 'application/pdf' }));
+      addResultCard('PDF_Gabungan.pdf', `${mergedPdf.getPageCount()} total halaman • PDF`, url);
+      showStatus('✅ Semua file PDF berhasil digabung!');
+    }
+
+    // 6. Pisah Halaman PDF (Split)
+    async function splitPdf() {
+      showStatus('Memproses pemisahan halaman PDF...');
+      const { PDFDocument } = PDFLib;
+      const bytes = await selectedFiles[0].arrayBuffer();
+      const srcDoc = await PDFDocument.load(bytes);
+      const totalPages = srcDoc.getPageCount();
+      const baseName = selectedFiles[0].name.replace(/\.[^/.]+$/, '');
+      const rangeInput = document.getElementById('split-pages-input').value.trim();
+
+      if (!rangeInput) {
+        for (let i = 0; i < totalPages; i++) {
+          const newDoc = await PDFDocument.create();
+          const [page] = await newDoc.copyPages(srcDoc, [i]);
+          newDoc.addPage(page);
+          const outBytes = await newDoc.save();
+          const url = URL.createObjectURL(new Blob([outBytes], { type: 'application/pdf' }));
+          addResultCard(`${baseName}_halaman_${i + 1}.pdf`, `Halaman ${i + 1} dari ${totalPages}`, url);
+        }
+        showStatus(`✅ PDF dipecah menjadi ${totalPages} file terpisah!`);
+      } else {
+        const indices = new Set();
+        rangeInput.split(',').forEach(part => {
+          const p = part.trim();
+          if (p.includes('-')) {
+            const [start, end] = p.split('-').map(Number);
+            for (let n = start; n <= end; n++) {
+              if (n >= 1 && n <= totalPages) indices.add(n - 1);
+            }
+          } else {
+            const n = Number(p);
+            if (n >= 1 && n <= totalPages) indices.add(n - 1);
+          }
+        });
+
+        const sortedIndices = Array.from(indices).sort((a, b) => a - b);
+        if (sortedIndices.length === 0) {
+          alert('Nomor halaman tidak valid (Total halaman PDF: ' + totalPages + ')');
+          return;
+        }
+        const newDoc = await PDFDocument.create();
+        const copied = await newDoc.copyPages(srcDoc, sortedIndices);
+        copied.forEach(pg => newDoc.addPage(pg));
+        const outBytes = await newDoc.save();
+        const url = URL.createObjectURL(new Blob([outBytes], { type: 'application/pdf' }));
+        addResultCard(`${baseName}_ekstrak.pdf`, `${sortedIndices.length} halaman terpilih`, url);
+        showStatus('✅ Halaman PDF pilihan berhasil diekstrak!');
+      }
+    }
+
+    // 7. Teks ke PDF
+    function convertTextToPdf() {
+      const title = document.getElementById('text-pdf-title').value.trim();
+      const body = document.getElementById('text-pdf-body').value;
+      if (!body.trim()) {
+        alert('Silakan ketik atau tempel isi teks terlebih dahulu!');
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+      let cursorY = 20;
+
+      if (title) {
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(16);
+        pdf.text(title, 15, cursorY);
+        cursorY += 10;
+      }
+
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(12);
+      const lines = pdf.splitTextToSize(body, 180);
+      for (let i = 0; i < lines.length; i++) {
+        if (cursorY > 280) {
+          pdf.addPage();
+          cursorY = 20;
+        }
+        pdf.text(lines[i], 15, cursorY);
+        cursorY += 7;
+      }
+
+      const fileName = (title ? title.replace(/[^a-zA-Z0-9_-]/g, '_') : 'Dokumen_Teks') + '.pdf';
+      const url = URL.createObjectURL(pdf.output('blob'));
+      addResultCard(fileName, 'Dokumen PDF A4', url);
+      showStatus('✅ Teks berhasil dikonversi menjadi PDF!');
+    }
+
+    // 8. PDF ke Word (.doc)
+    async function convertPdfToWord() {
+      showStatus('Mengekstrak teks dari PDF ke format Word...');
+      const arrayBuffer = await selectedFiles[0].arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const baseName = selectedFiles[0].name.replace(/\.[^/.]+$/, '');
+
+      let fullHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>${baseName}</title></head><body>`;
+      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+        const page = await pdf.getPage(pageNum);
+        const textContent = await page.getTextContent();
+        const pageText = textContent.items.map(item => item.str).join(' ');
+        fullHtml += `<p>${pageText}</p><br/>`;
+      }
+      fullHtml += `</body></html>`;
+
+      const url = URL.createObjectURL(new Blob(['﻿', fullHtml], { type: 'application/msword' }));
+      addResultCard(`${baseName}.doc`, `${pdf.numPages} halaman • Dokumen Word`, url);
+      showStatus('✅ File PDF berhasil diubah ke Word (.doc)!');
+    }
+
+    // 9. DOCX / TXT ke PDF
+    async function convertDocxOrTxtToPdf() {
+      const file = selectedFiles[0];
+      const baseName = file.name.replace(/\.[^/.]+$/, '');
+      let extractedText = '';
+
+      showStatus('Membaca dokumen...');
+      if (file.name.toLowerCase().endsWith('.docx')) {
+        const arrayBuffer = await file.arrayBuffer();
+        const zip = await JSZip.loadAsync(arrayBuffer);
+        const docXml = await zip.file('word/document.xml').async('string');
+        const xmlDoc = new DOMParser().parseFromString(docXml, 'text/xml');
+        const paragraphs = xmlDoc.getElementsByTagName('w:p');
+        for (let p of paragraphs) extractedText += p.textContent + '\n\n';
+      } else {
+        extractedText = await file.text();
+      }
+
+      document.getElementById('text-pdf-title').value = baseName;
+      document.getElementById('text-pdf-body').value = extractedText.trim();
+      convertTextToPdf();
+    }
+
+    // 10. Excel <-> CSV / JSON / PDF
+    async function convertExcelCsv() {
+      const file = selectedFiles[0];
+      const target = document.getElementById('excel-target-format').value;
+      const baseName = file.name.replace(/\.[^/.]+$/, '');
+
+      showStatus('Memproses data tabel...');
+      const data = await file.arrayBuffer();
+      const workbook = XLSX.read(data, { type: 'array' });
+      const firstSheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[firstSheetName];
+
+      if (target === 'csv') {
+        const csv = XLSX.utils.sheet_to_csv(worksheet);
+        const url = URL.createObjectURL(new Blob(['﻿', csv], { type: 'text/csv;charset=utf-8;' }));
+        addResultCard(`${baseName}.csv`, `Sheet: ${firstSheetName} • CSV`, url);
+      } else if (target === 'xlsx') {
+        const wbOut = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+        const url = URL.createObjectURL(new Blob([wbOut], { type: 'application/octet-stream' }));
+        addResultCard(`${baseName}_converted.xlsx`, 'Excel Workbook (.xlsx)', url);
+      } else if (target === 'json') {
+        const json = JSON.stringify(XLSX.utils.sheet_to_json(worksheet), null, 2);
+        const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+        addResultCard(`${baseName}.json`, 'Data JSON Terstruktur', url);
+      } else if (target === 'pdf') {
+        const csvText = XLSX.utils.sheet_to_csv(worksheet);
+        document.getElementById('text-pdf-title').value = baseName;
+        document.getElementById('text-pdf-body').value = csvText;
+        convertTextToPdf();
+        return;
+      }
+      showStatus(`✅ Berhasil dikonversi ke ${target.toUpperCase()}!`);
+    }
+
+    // 11. Buat Arsip ZIP
+    async function createZipArchive() {
+      showStatus('Mengompres ' + selectedFiles.length + ' file ke dalam ZIP...');
+      const zip = new JSZip();
+      for (const file of selectedFiles) {
+        const buf = await file.arrayBuffer();
+        zip.file(file.name, buf);
+      }
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      const rawName = document.getElementById('zip-filename').value.trim() || 'Arsip_File_Saya';
+      const zipName = rawName.replace(/[^a-zA-Z0-9_-]/g, '_') + '.zip';
+      const url = URL.createObjectURL(zipBlob);
+      addResultCard(zipName, `${selectedFiles.length} file dikemas • Arsip ZIP`, url);
+      showStatus('✅ File ZIP berhasil dibuat!');
+    }
+
+    // 12. QR Code Generator
+    function generateQrCode() {
+      const text = document.getElementById('qr-text-input').value.trim();
+      if (!text) {
+        alert('Masukkan teks atau link URL terlebih dahulu!');
+        return;
+      }
+      const holder = document.getElementById('qr-hidden-holder');
+      holder.innerHTML = '';
+      new QRCode(holder, { text, width: 512, height: 512, correctLevel: QRCode.CorrectLevel.H });
+
+      setTimeout(() => {
+        const canvas = holder.querySelector('canvas');
+        if (canvas) {
+          const dataUrl = canvas.toDataURL('image/png');
+          addResultCard('QR_Code_512px.png', 'Gambar PNG 512x512 px', dataUrl, dataUrl);
+          showStatus('✅ Gambar QR Code siap diunduh!');
+        }
+      }, 150);
+    }
+
+    function readFileAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function loadImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    // Hook Banner Iklan Capacitor (AdMob / Amazon Mediation)
+    async function initStickyBanner() {
+      try {
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) {
+          const { AdMob, BannerAdSize, BannerAdPosition } = window.Capacitor.Plugins;
+          await AdMob.showBanner({
+            adId: 'ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX',
+            adSize: BannerAdSize.BANNER,
+            position: BannerAdPosition.BOTTOM_CENTER,
+            margin: 0,
+            isTesting: true
+          });
+        }
+      } catch (e) {
+        console.log('Banner native standby:', e);
+      }
+    }
+    document.addEventListener('DOMContentLoaded', initStickyBanner);
+  </script>
+</body>
+</html>
