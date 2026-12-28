@@ -1,0 +1,15 @@
+{
+  "name": "super-file-converter-pro",
+  "version": "1.0.0",
+  "description": "Aplikasi Konversi Gambar, PDF, Word, Excel, ZIP dan QR Code",
+  "main": "index.js",
+  "scripts": {
+    "build": "echo 'Web assets ready'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/core": "^6.0.0",
+    "@capacitor-community/admob": "^6.0.0"
+  }
+}
